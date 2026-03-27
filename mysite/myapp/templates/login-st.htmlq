@@ -1,0 +1,91 @@
+{% load static %}  <!-- 新增：加载Django静态文件 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录</title>
+    <style>
+        /* 全局样式 */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body {
+            background-image: url("{% static 'images/login-bg.jpeg' %}");  /* Django静态文件路径 */
+            background-size: cover;  /* 自动适配屏幕大小，保持比例 */
+            background-position: center;  /* 图片居中显示 */
+            background-repeat: no-repeat;  /* 禁止重复平铺 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        /* 登录容器 */
+        .login-box {
+            width: 100%;
+            max-width: 350px;
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .login-box h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label {
+            display: block;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #409eff; }  /* 聚焦时边框变色 */
+        .login-btn {
+            width: 100%;
+            height: 44px;
+            background: #409eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .login-btn:hover { background: #337ecc; }  /* 鼠标悬停效果 */
+        .error { color: red; text-align: center; margin-bottom: 10px; }
+        /* 注册链接样式（可选：统一与登录按钮的间距） */
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>用户登录</h2>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}  <!-- Django防跨站攻击令牌 -->
+            <div class="input-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+            </div>
+            <div class="input-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <button type="submit" class="login-btn">登录</button>
+        </form>
+
+        <!-- ✅ 注册链接移到.login-box内部，放在表单下方 -->
+        <div class="register-link">
+            还没有账号？<a href="{% url 'register' %}" style="color: #409eff;">立即注册</a>
+        </div>
+    </div>  <!-- 闭合.login-box容器 -->
+</body>
+</html>

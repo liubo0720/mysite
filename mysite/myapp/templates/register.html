@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>用户注册</title>
+    <style>
+        /* 全局样式（与登录页保持一致） */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body {
+            background: linear-gradient(120deg, #e0f7fa, #b2ebf2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .register-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .register-box h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label {
+            display: block;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus { border-color: #409eff; }
+        /* 错误提示样式 */
+        .error { color: red; text-align: center; margin-bottom: 10px; font-size: 14px; }
+        .username-error { color: red; font-size: 12px; margin-top: 4px; display: none; }
+        .register-btn {
+            width: 100%;
+            height: 44px;
+            background: #409eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .register-btn:hover { background: #337ecc; }
+        .register-btn:disabled { background: #a0cfff; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="register-box">
+        <h2>用户注册</h2>
+        <!-- 表单错误提示（Django表单验证） -->
+        {% if form.errors %}
+            <div class="error">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+        <form method="post" id="register-form">
+            {% csrf_token %}
+            <!-- 用户名输入组（整合前端验证） -->
+            <div class="input-group">
+                <label for="{{ form.username.id_for_label }}">用户名</label>
+                {{ form.username }}
+                <!-- 用户名重复提示（前端实时验证） -->
+                <div id="username-error" class="username-error">用户名已存在</div>
+            </div>
+            <div class="input-group">
+                <label for="{{ form.password.id_for_label }}">密码</label>
+                {{ form.password }}
+            </div>
+            <div class="input-group">
+                <label for="{{ form.confirm_password.id_for_label }}">确认密码</label>
+                {{ form.confirm_password }}
+            </div>
+            <div class="input-group">
+                <label for="{{ form.email.id_for_label }}">邮箱</label>
+                {{ form.email }}
+            </div>
+            <button type="submit" class="register-btn" id="register-btn">注册</button>
+        </form>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const usernameInput = document.getElementById('id_username');
+        const usernameError = document.getElementById('username-error');
+        const registerForm = document.getElementById('register-form');
+        const registerBtn = document.getElementById('register-btn');
+
+        // 用户名实时验证（失去焦点时触发）
+        usernameInput.addEventListener('blur', async function() {
+            const username = this.value.trim();
+            if (!username) {
+                usernameError.style.display = 'none';
+                this.setCustomValidity('');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/check-username/?username=${encodeURIComponent(username)}`);
+                const data = await response.json();
+
+                if (data.exists) {
+                    usernameError.style.display = 'block';
+                    this.setCustomValidity('用户名已存在');
+                    registerBtn.disabled = true; // 禁用提交按钮
+                } else {
+                    usernameError.style.display = 'none';
+                    this.setCustomValidity('');
+                    registerBtn.disabled = false; // 启用提交按钮
+                }
+            } catch (error) {
+                console.error('验证用户名失败:', error);
+                usernameError.textContent = '验证失败，请稍后再试';
+                usernameError.style.display = 'block';
+            }
+        });
+
+        // 表单提交前再次验证（防止绕过前端）
+        registerForm.addEventListener('submit', function(e) {
+            if (usernameInput.validity.customError) {
+                e.preventDefault(); // 阻止提交
+                usernameError.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
