@@ -12,16 +12,16 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            overflow: hidden; /* 防止视频溢出 */
+            overflow: hidden; /* 防止图片溢出 */
         }
-        /* 视频背景容器：全屏覆盖 */
-        #bg-video {
+        /* 图片背景容器：全屏覆盖 */
+        #bg-image {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover; /* 保持视频比例并填充全屏 */
+            object-fit: cover; /* 保持图片比例并填充全屏 */
             z-index: -1; /* 置于登录框下方 */
         }
         /* 登录容器：增加半透明背景提升可读性 */
@@ -32,7 +32,7 @@
             background: rgba(255, 255, 255, 0.9); /* 半透明白色背景 */
             border-radius: 8px;
             box-shadow: 0 0 15px rgba(0,0,0,0.15);
-            position: relative; /* 确保层级高于视频 */
+            position: relative; /* 确保层级高于图片 */
             z-index: 1;
         }
         .login-box h2 { text-align: center; color: #333; margin-bottom: 20px; }
@@ -73,11 +73,8 @@
     </style>
 </head>
 <body>
-    <!-- 视频背景：自动播放、静音、循环 -->
-    <video id="bg-video" autoplay muted loop playsinline>
-        <source src="{% static 'videos/login-bg.mp4' %}" type="video/mp4">
-        您的浏览器不支持HTML5视频播放，请升级浏览器。
-    </video>
+    <!-- 图片背景：替换原视频标签 -->
+    <img id="bg-image" src="{% static 'images/login-bg.jpeg' %}" alt="登录背景">
 
     <div class="login-box">
         <h2>用户登录</h2>

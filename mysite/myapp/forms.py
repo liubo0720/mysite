@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.models import User  # 内置用户模型
 
 class RegisterForm(forms.Form):
     username = forms.CharField(
